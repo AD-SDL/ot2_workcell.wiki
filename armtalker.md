@@ -1,3 +1,6 @@
+# Purpose
+The purpose behind the armtalker packages (armtalker, armtalker_api) is to provide a way to communicate with the arm through a ROS 2 network and easily attach any arm protocols with little to no modification. It is also to provide a clean and easy to use API for other packages to easily obtain information about the arm, request transfers, and obtain the current state of the arm. 
+
 # Files  
 **armtalker/**   
 &nbsp;&nbsp;  **armtalker/**  
