@@ -13,11 +13,25 @@ The purpose behind the armtalker packages (armtalker, armtalker_api) is to provi
 &nbsp;&nbsp;  **armtalker_api/**  
 &nbsp;&nbsp;&nbsp;&nbsp;    transfer_api.py (An api for other OT2s to use to transfer items)  
 
+# Dependencies 
+This section discusses the package dependencies. 
+## armtalker 
+dependencies are: 
+1. [rostalker2interface](TODO)
+2. [mastertalker_api](TODO)
+3. [armtalker_api](armtalker)
+4. [ot2talker_api](TODO)
+
+## armtalker_api
+dependencies are: 
+1. [rostalker2interface](TODO)
+2. [mastertalker_api](TODO)
+
 # Arm Bring up (launch arm) 
 1. source ~/ros2tests/install/setup.bash
 2. ros2 launch armtalker arm_bringup.launch.py
 
-# API usage 
+# File Documentation
 This section discusses the various APIs available for armtalker. 
 ## transfer_api.py usage 
 ### Functions - 
@@ -32,3 +46,6 @@ _transfer(...) explanation: This function is a middleman function, in other word
 ### Function Documentation 
 transfer(...) documentation: 
 
+## armManager.py 
+
+## armTransferHandler.py
