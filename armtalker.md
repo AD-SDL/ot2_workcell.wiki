@@ -76,8 +76,10 @@ retry_api.py               **API info:** [mastertalker_api](TODO)
 
 ## armTransferHandler.py
 #### Purpose 
+Handle transfer service requests and keep the arm protocols separate from ROS 2 so that they require little to no change to be attached to the rostalker2 code. The job is also to provide a way to block OT-2s from doing anything when a transfer is being requested or under progress. 
 
 #### transfer_handler documentation
+There are 2 queues used, a transfer queue and a completed queue. Upon a service call, the OT-2 will provide information to create an identifier, it creates 2 identifiers its own and its partners. This is of the form (<from_name> + " " + <to_name> + " " + <item of transfer> + " Node: " + <name of OT2 caller>) its partner's identifier would be (<from_name> + " " + <to_name> + " " + <item of transfer> + " Node: " + <name of OT2 partner>). It then checks to see if its partner already completed the transfer in the complete queue by searching for its partner's identifier in that queue. If it doesn't find it, it then searches to see if its partner requested a transfer in the transfer queue, if its partner did it then removes it from the transfer queue, completes the transfer, and adds its own identifier to the completed queue for its partner to find. If its partner's identifier isn't in the transfer queue, it then adds its own identifier in the transfer queue for its partner to find and complete the transfer. 
 
 #### ROS2 Parameters - 
 name                       **default value:** 'insert_arm_name_here'     **Usage:** To provide a name for the arm nodes 
