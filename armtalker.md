@@ -55,10 +55,11 @@ _transfer(...) documentation: Takes in list (called args) and just formats the i
 worker_info_api.py         API info: [mastertalker_api](TODO)   
 
 ## armManager.py 
-## Purpose 
+#### Purpose 
 The purpose of the arm manager is to provide the state of the arm to other nodes in the system and to make the master aware that this arm exists in the system. Upon an error, it is the manager's job to remove itself from the master's records and to either stop actions or attempt to repair itself. In the future, it also might be responsible for regulating transfer requests, but at the moment that is done by the transfer handler. 
 
 #### get_id_handler documentation 
+Provide a way for the armTransferHandler to obtain the ID of the arm from the manager, since the armTransferHanlder can't also register to the master along with the manager (multiple IDs). 
 
 #### Services provided -
 /arm/<arm_name>/get_id     service type: [GetId](TODO) 
