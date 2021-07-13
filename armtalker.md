@@ -62,16 +62,33 @@ The purpose of the arm manager is to provide the state of the arm to other nodes
 Provide a way for the armTransferHandler to obtain the ID of the arm from the manager, since the armTransferHanlder can't also register to the master along with the manager (multiple IDs). 
 
 #### Services provided -
-/arm/<arm_name>/get_id     service type: [GetId](TODO) 
+/arm/<arm_name>/get_id     **service type:** [GetId](TODO) 
 
 #### APIs used -
-worker_info_api.py         API info: [mastertalker_api](TODO)  
-register_api.py            API info: [mastertalker_api](TODO)  
-retry_api.py               API info: [mastertalker_api](TODO)  
+worker_info_api.py         **API info:** [mastertalker_api](TODO)
+register_api.py            **API info:** [mastertalker_api](TODO)  
+retry_api.py               **API info:** [mastertalker_api](TODO)  
 
 #### Services used - 
-/register                  service type: [Register](TODO)
-/deregister                service type: [Destroy](TODO)
-/get_node_info             service type: [GetNodeInfo](TODO)
+/register                  **service type:** [Register](TODO)  
+/deregister                **service type:** [Destroy](TODO)  
+/get_node_info             **service type:** [GetNodeInfo](TODO)  
 
 ## armTransferHandler.py
+#### Purpose 
+
+#### transfer_handler documentation
+
+#### ROS2 Parameters - 
+name                       **default value:** 'insert_arm_name_here'     **Usage:** To provide a name for the arm nodes 
+
+#### Services provided -
+/arm/<arm_id>/transfer     **service type:** [Transfer](TODO) 
+
+#### APIs used -
+worker_info_api.py         **API info:** [mastertalker_api](TODO)  
+retry_api.py               **API info:** [mastertalker_api](TODO)  
+
+#### Services used - 
+/get_node_info             **service type:** [GetNodeInfo](TODO)
+/arm/<arm_name>/get_id     **service type:** [GetId](TODO)
