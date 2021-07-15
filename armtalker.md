@@ -12,6 +12,7 @@ The purpose behind the armtalker packages (armtalker, armtalker_api) is to provi
 **armtalker_api/**  
 &nbsp;&nbsp;  **armtalker_api/**  
 &nbsp;&nbsp;&nbsp;&nbsp;    transfer_api.py (An api for other OT2s to use to transfer items)  
+&nbsp;&nbsp;&nbsp;&nbsp;    publish_arm_state_api.py (api to publish its state to a manager)  
 
 # Dependencies 
 This section discusses the package dependencies. 
@@ -56,16 +57,30 @@ worker_info_api.py         API info: [mastertalker_api](TODO)
 
 ## armManager.py 
 #### Purpose 
-The purpose of the arm manager is to provide the state of the arm to other nodes in the system and to make the master aware that this arm exists in the system. Upon an error, it is the manager's job to remove itself from the master's records and to either stop actions or attempt to repair itself. In the future, it also might be responsible for regulating transfer requests, but at the moment that is done by the transfer handler. 
+The purpose of the arm manager is to provide the state of the arm to other nodes in the system and to make the master aware that this arm exists in the system. Upon an error, it is the manager's job to remove itself from the master's records and to either stop actions or attempt to repair itself. It is also responsible for managing transfer requests. 
 
 #### get_id_handler documentation 
-Provide a way for the armTransferHandler to obtain the ID of the arm from the manager, since the armTransferHanlder can't also register to the master along with the manager (multiple IDs). 
+Provide a way for the armTransferHandler to obtain the ID of the arm from the manager since the armTransferHanlder can't also register to the master along with the manager (multiple IDs).
+
+#### completed_transfer_callback documentation
+Upon completed transfer, the transfer handler will publish the information about the completed transfer to this callback function which will then store it in the completed_queue for OT2 nodes to determine if their transfer was completed 
+
+#### get_next_transfer_handler docuemtnation
+This handles get_next_transfer service requests by the transfer handler node. If there is a transfer waiting it sends that over to the transfer handler if not it tells the transfer handler to wait. 
+
+#### load_transfer_handler documentation
+This runs an algorithm to store requests from OT2 nodes that only now the starting location, destination, and item. This algorithm / handler will determine if the action has been completed already, if it needs to wait for the other side to be ready, or if the action can be completed and added to the queue. This also provides a way to block execution on OT2 nodes until the transfer is complete to prevent the arm from crashing into the OT2.
+
+#### arm_state_update_callback documentation
+This callback function stores state information provided by the transfer handler. 
 
 #### Services provided -
-/arm/<arm_name>/get_id     **service type:** [GetId](TODO) 
+/arm/<arm_name>/get_id     **service type:** [GetId](TODO)  
+/arm/<arm_id>/load_transfer   **service type:** [LoadTransfer](TODO)  
+/arm/<arm_id>/get_next_transfer  **service type:** [GetNextTransfer](TODO)  
 
 #### APIs used -
-worker_info_api.py         **API info:** [mastertalker_api](TODO)
+worker_info_api.py         **API info:** [mastertalker_api](TODO)  
 register_api.py            **API info:** [mastertalker_api](TODO)  
 retry_api.py               **API info:** [mastertalker_api](TODO)  
 
@@ -74,23 +89,34 @@ retry_api.py               **API info:** [mastertalker_api](TODO)
 /deregister                **service type:** [Destroy](TODO)  
 /get_node_info             **service type:** [GetNodeInfo](TODO)  
 
+#### Topics used - 
+/arm/<arm_id>/arm_state_update    **Message type:** [ArmStateUpdate](TODO)  
+/arm/<arm_id>/completed_transfer  **Message type:** [CompletedTransfer](TODO)  
+
 ## armTransferHandler.py
 #### Purpose 
-Handle transfer service requests and keep the arm protocols separate from ROS 2 so that they require little to no change to be attached to the rostalker2 code. The job is also to provide a way to block OT-2s from doing anything when a transfer is being requested or under progress. 
+Handle transfer service requests and keep the arm protocols separate from ROS 2 so that they require little to no change to be attached to the rostalker2 code. It will constantly poll the manager for work to do. 
 
-#### transfer_handler documentation
-There are 2 queues used, a transfer queue and a completed queue. Upon a service call, the OT-2 will provide information to create an identifier, it creates 2 identifiers its own and its partners. This is of the form (<from_name> + " " + <to_name> + " " + <item of transfer> + " Node: " + <name of OT2 caller>) its partner's identifier would be (<from_name> + " " + <to_name> + " " + <item of transfer> + " Node: " + <name of OT2 partner>). It then checks to see if its partner already completed the transfer in the complete queue by searching for its partner's identifier in that queue. If it doesn't find it, it then searches to see if its partner requested a transfer in the transfer queue, if its partner did it then removes it from the transfer queue, completes the transfer, and adds its own identifier to the completed queue for its partner to find. If its partner's identifier isn't in the transfer queue, it then adds its own identifier in the transfer queue for its partner to find and complete the transfer. 
+#### get_next_transfer documentation
+First will make a call to the service get_next_transfer, to see if there is a transfer waiting in the run_queue. If there isn't it waits, if there is it then begins getting transfer data, this requires special formatting as the input is also in a special format. It then retrieves node information from the master about the 2 involved in the transfer. It will then attempt to the run a transfer script in a try block, if an error occurred it notifies the manager that something in the arm state is incorrect. TODO: have it re-add the transfer to the run_queue. If the transfer is completed it then publishes the completed transfer information to the completed transfers topic.
 
 #### ROS2 Parameters - 
 name                       **default value:** 'insert_arm_name_here'     **Usage:** To provide a name for the arm nodes 
 
 #### Services provided -
-/arm/<arm_id>/transfer     **service type:** [Transfer](TODO) 
+None
+
+#### Topics provided - 
+/arm/<arm_id>/completed_transfer   **message type:** [CompletedTransfer](TODO)  
+/arm/<arm_id>/arm_state_update     **message type:** [ArmStateUpdate](TODO)  
 
 #### APIs used -
 worker_info_api.py         **API info:** [mastertalker_api](TODO)  
 retry_api.py               **API info:** [mastertalker_api](TODO)  
+publish_arm_state_api.py   **API info:** [armtalker_api](armtalker)  
 
 #### Services used - 
-/get_node_info             **service type:** [GetNodeInfo](TODO)
-/arm/<arm_name>/get_id     **service type:** [GetId](TODO)
+/get_node_info             **service type:** [GetNodeInfo](TODO)  
+/arm/<arm_name>/get_id     **service type:** [GetId](TODO)  
+/arm/<arm_id/get_next_transfer **service type:** [GetNextTransfer](TODO)  
+
