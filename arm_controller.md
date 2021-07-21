@@ -29,7 +29,7 @@ dependencies are:
 2. [mastertalker_api](TODO)
 
 # Arm Bring up (launch arm) 
-1. source ~/ros2tests/install/setup.bash
+1. source ~/ot2_ws/install/setup.bash
 2. ros2 launch arm_controller arm_bringup.launch.py
 
 # File Documentation
