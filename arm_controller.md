@@ -18,15 +18,15 @@ The purpose behind the arm_controller / arm_client packages (armManager, armTran
 This section discusses the package dependencies. 
 ## arm_controller 
 dependencies are: 
-1. [rostalker2interface](TODO)
-2. [mastertalker_api](TODO)
+1. [workcell_interfaces](workcell_interfaces)
+2. [ot2_workcell_manager_client](ot2_workcell_manager)
 3. [arm_client](arm_controller)
-4. [ot2talker_api](TODO)
+4. [ot2_client](ot2_controller)
 
 ## arm_client
 dependencies are: 
-1. [rostalker2interface](TODO)
-2. [mastertalker_api](TODO)
+1. [workcell_interfaces](workcell_interfaces)
+2. [ot2_workcell_manager_client](ot2_workcell_manager)
 
 # Arm Bring up (launch arm) 
 1. source ~/ot2_ws/install/setup.bash
@@ -45,15 +45,15 @@ load_transfer(...) explanation:  This function allows a OT-2 node to add itself 
 _load_transfer(...) explanation: This function is a middleman function, in other words, its job is to provide a segway to the load_transfer(...) function. This allows this function to be run in a retry_function (retry_api in mastertalker). It will take in a list (args), the function will then format it correctly so that the parameters are inputted correctly, i.e., args[0] -> self, args[1] -> from_name_or_id, args[2] -> to_name_or_id etc. 
 
 #### Function Documentation -
-load_transfer(...) documentation: Using the worker_info_api in [mastertalker_api](TODO) to obtain node information about the 2 OT2s doing the transfer and the arm that will do the transfer. It then creates a request using the service [LoadTransfer](rostalker2interface) and makes a request to the service /arm/<arm_id>/load_transfer, once it receives a response from the service it then decides what to do. A 10 (WAITING) signal will cause it to retry again after 6 seconds, an error will also cause it to retry with a wait of 6 seconds. If it is successful (0, SUCCESS) then it returns (0, SUCCESS) to whoever called it allowing the caller to do some work again. 
+load_transfer(...) documentation: Using the worker_info_api in [ot2_workcell_manager_client](ot2_workcell_manager) to obtain node information about the 2 OT2s doing the transfer and the arm that will do the transfer. It then creates a request using the service [LoadTransfer](rostalker2interface) and makes a request to the service /arm/<arm_id>/load_transfer, once it receives a response from the service it then decides what to do. A 10 (WAITING) signal will cause it to retry again after 6 seconds, an error will also cause it to retry with a wait of 6 seconds. If it is successful (0, SUCCESS) then it returns (0, SUCCESS) to whoever called it allowing the caller to do some work again. 
 
 _load_transfer(...) documentation: Takes in list (called args) and just formats the input so that items in the list are mapped to parameters in the load_transfer(...) function call. It then returns whatever load_transfer returns. 
 
 #### Services used -
-/arm/<arm_id>/load_transfer     service type: [LoadTransfer](TODO)  
+/arm/<arm_id>/load_transfer     service type: [LoadTransfer](workcell_interfaces)  
 
 #### APIs used - 
-worker_info_api.py         API info: [mastertalker_api](TODO)   
+worker_info_api.py         API info: [ot2_workcell_manager_client](ot2_workcell_manager)   
 
 ## armManager.py 
 #### Purpose 
@@ -75,30 +75,30 @@ This runs an algorithm to store requests from OT2 nodes that only now the starti
 This callback function stores state information provided by the transfer handler. 
 
 #### Services provided -
-/arm/<arm_name>/get_id     **service type:** [GetId](TODO)  
-/arm/<arm_id>/load_transfer   **service type:** [LoadTransfer](TODO)  
-/arm/<arm_id>/get_next_transfer  **service type:** [GetNextTransfer](TODO)  
+/arm/<arm_name>/get_id     **service type:** [GetId](workcell_interfaces)  
+/arm/<arm_id>/load_transfer   **service type:** [LoadTransfer](workcell_interfaces)  
+/arm/<arm_id>/get_next_transfer  **service type:** [GetNextTransfer](workcell_interfaces)  
 
 #### APIs used -
-worker_info_api.py         **API info:** [mastertalker_api](TODO)  
-register_api.py            **API info:** [mastertalker_api](TODO)  
-retry_api.py               **API info:** [mastertalker_api](TODO)  
+worker_info_api.py         **API info:** [ot2_workcell_manager_client](ot2_workcell_manager)  
+register_api.py            **API info:** [ot2_workcell_manager_client](ot2_workcell_manager)  
+retry_api.py               **API info:** [ot2_workcell_manager_client](ot2_workcell_manager)  
 
 #### Services used - 
-/register                  **service type:** [Register](TODO)  
-/deregister                **service type:** [Destroy](TODO)  
-/get_node_info             **service type:** [GetNodeInfo](TODO)  
+/register                  **service type:** [Register](workcell_interfaces)  
+/deregister                **service type:** [Destroy](workcell_interfaces)  
+/get_node_info             **service type:** [GetNodeInfo](workcell_interfaces)  
 
 #### Topics used - 
-/arm/<arm_id>/arm_state_update    **Message type:** [ArmStateUpdate](TODO)  
-/arm/<arm_id>/completed_transfer  **Message type:** [CompletedTransfer](TODO)  
+/arm/<arm_id>/arm_state_update    **Message type:** [ArmStateUpdate](workcell_interfaces)  
+/arm/<arm_id>/completed_transfer  **Message type:** [CompletedTransfer](workcell_interfaces)  
 
 ## armTransferHandler.py
 #### Purpose 
 Handle transfer service requests and keep the arm protocols separate from ROS 2 so that they require little to no change to be attached to the rostalker2 code. It will constantly poll the manager for work to do. 
 
 #### get_next_transfer documentation
-First will make a call to the service get_next_transfer, to see if there is a transfer waiting in the run_queue. If there isn't it waits, if there is it then begins getting transfer data, this requires special formatting as the input is also in a special format. It then retrieves node information from the master about the 2 involved in the transfer. It will then attempt to the run a transfer script in a try block, if an error occurred it notifies the manager that something in the arm state is incorrect. TODO: have it re-add the transfer to the run_queue. If the transfer is completed it then publishes the completed transfer information to the completed transfers topic.
+First will make a call to the service get_next_transfer, to see if there is a transfer waiting in the run_queue. If there isn't it waits, if there is it then begins getting transfer data, this requires special formatting as the input is also in a special format. It then retrieves node information from the master about the 2 involved in the transfer. It will then attempt to run a transfer script in a try block, if an error occurred it notifies the manager that something in the arm state is incorrect. If the transfer is completed it then publishes the completed transfer information to the completed transfers topic.
 
 #### ROS2 Parameters - 
 name                       **default value:** 'insert_arm_name_here'     **Usage:** To provide a name for the arm nodes 
@@ -107,16 +107,16 @@ name                       **default value:** 'insert_arm_name_here'     **Usage
 None
 
 #### Topics provided - 
-/arm/<arm_id>/completed_transfer   **message type:** [CompletedTransfer](TODO)  
-/arm/<arm_id>/arm_state_update     **message type:** [ArmStateUpdate](TODO)  
+/arm/<arm_id>/completed_transfer   **message type:** [CompletedTransfer](workcell_interfaces)  
+/arm/<arm_id>/arm_state_update     **message type:** [ArmStateUpdate](workcell_interfaces)  
 
 #### APIs used -
-worker_info_api.py         **API info:** [mastertalker_api](TODO)  
-retry_api.py               **API info:** [mastertalker_api](TODO)  
+worker_info_api.py         **API info:** [ot2_workcell_manager_client](ot2_workcell_manager)  
+retry_api.py               **API info:** [ot2_workcell_manager_client](ot2_workcell_manager)  
 publish_arm_state_api.py   **API info:** [arm_client](arm_controller)  
 
 #### Services used - 
-/get_node_info             **service type:** [GetNodeInfo](TODO)  
-/arm/<arm_name>/get_id     **service type:** [GetId](TODO)  
-/arm/<arm_id/get_next_transfer **service type:** [GetNextTransfer](TODO)  
+/get_node_info             **service type:** [GetNodeInfo](workcell_interfaces)  
+/arm/<arm_name>/get_id     **service type:** [GetId](workcell_interfaces)  
+/arm/<arm_id/get_next_transfer **service type:** [GetNextTransfer](workcell_interfaces)  
 
