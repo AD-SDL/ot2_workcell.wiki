@@ -88,27 +88,27 @@ int64: status
 # Messages 
 
 ## ArmReset 
-int64: state
-string: id
+int64: state  
+string: id  
 
-## ArmStateUpdate
-int64: state
-string: id
+## ArmStateUpdate  
+int64: state  
+string: id  
 
-## CompletedOT2
-string: file
+## CompletedOT2  
+string: file  
 
-## CompletedTransfer
-string: identifier_cur, identifier_other
+## CompletedTransfer  
+string: identifier_cur, identifier_other  
 
 ## NodeEntry
-string: name, type, id
-int64: state
+string: name, type, id  
+int64: state  
 
-## OT2Reset
-int64: state
-string: id
+## OT2Reset  
+int64: state  
+string: id    
 
-## OT2StateUpdate
-int64: state
-string: id 
+## OT2StateUpdate  
+int64: state  
+string: id   
