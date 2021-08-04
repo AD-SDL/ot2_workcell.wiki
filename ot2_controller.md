@@ -48,4 +48,55 @@ This API houses all the old load and run functions, these currently have no use 
 3. load_and_run 
 
 ## publish_ot2_state_api.py
-#### Function
+This function houses the ability to publish the ot2 state to the master and the manager of the ot2. 
+
+#### Functions - 
+1. update_ot2_state(self, current_state) 
+2. _update_ot2_state(args) --> This is for retry support 
+
+#### Function explanations - 
+
+update_ot2_state(self, current_state): This function will publish the state to the following topic /OT_2/<id>/ot2_state_update which will be received by the respective manager and the master of the system. In other words, this function will update the state of the robot and make it visible to the entire system and synchronize it so that all nodes that have that information have the same information about the state of the robot. It publishes to the topic using this msg type [OT2StateUpdate](workcell_interfaces). 
+
+## ot2_controller.py
+This acts as the manager for an OT-2 and handles communication with the master and the queue.
+
+#### protocol_handler documentation 
+This is to handle service calls to the service /OT_2/<id>/protocol which is used by the protocol_manager node to retrieve the next protocol.   
+
+The first thing when running this function is it verifies the state of the robot. It ensures that the state of the robot is in 'READY' or else it returns a WAITING response to whoever called the service. It then accesses the work_list. If the worklist is empty it returns a WAITING response to the caller, if not it pops out the next batch of jobs and puts it in temp_list. If the state somehow changed mid execution, before we run anything we then check the state again and ensure that the system is in a correct state. A response is then created using the service [Protocol](workcell_interfaces0. The just returns the file name of the next protocol to be run in the temp_list batch and sends it over to the caller which is most likely the protocol_manager node. 
+
+#### get_id_handler 
+This is used by the protocol_manager to retrieve the id of the group of nodes for that specific OT_2. 
+
+#### ot2_state_update_callback 
+This is used to update the state of the ot2_controller node 
+
+#### state_reset_callback
+This is used by humans to intervene with the state and reset robots to continue operation after some repairs 
+
+#### recieve_files_handler
+This handles the service call /OT_2/<id>/send_files
+
+Retrieves request information from the service type [SendFiles](workcell_interfaces) which contains the batch of files to be added to the queues. It then adds the batch of files to the work_list and increases the work_index. Depending on how this goes the service response is either an ERROR status or SUCCESS status. 
+
+## protocol_manager.py 
+The purpose of protocol_manager.py is to get items from the manager of the OT_2 and load/send the files over to the actually OT_2 to run, it is also responsible for letting the manager and master know the state of the running machine. 
+
+#### transfer 
+This is a helper function to make a call to the [transfer_api](arm_controller) and initiate a transfer. 
+
+#### run 
+This just starts spinning and continuously calls get_next_protocol every 3 seconds while the node is ok(). 
+
+#### set_state
+This a helper function to set the state and synchronize the state across the different nodes involved. See publish_ot2_state_api.py 
+
+#### load_and_run
+This function will first ensure the protocol exists on the system. It will then import the module into the ROS 2 infrastructure and then execute the function work() from that file. Notice that the function it runs is **work()** with no parameters, it doesn't make a call to any other function. Notice: This will change in future versions. 
+
+#### state_reset_callback
+This is used to reset the state of the robot after an error occurred
+
+#### get_next_protocol
+This makes a service call using the service type [Protocol](workcell_interfaces) to the service /OT_2/<id>/protocol to retrieve the next protocol. After receiving the next protocol it then saves the name and updates the robot state to busy. It then attempts to run the protocol by running the load_and_run function. If that was successful the state becomes READY and it retrieves another protocol in 3 seconds. If an error occurred the robot state is set to ERROR which blocks further execution until human intervention fixes the problem using the [state_reset_handler node](ot2_workcell_manager).
