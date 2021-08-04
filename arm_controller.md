@@ -55,6 +55,17 @@ _load_transfer(...) documentation: Takes in list (called args) and just formats 
 #### APIs used - 
 worker_info_api.py         API info: [ot2_workcell_manager_client](ot2_workcell_manager)   
 
+## publish_arm_state_api.py
+This API is used to publish the arm state to all the nodes involved and synchronized it across nodes so all state information is consistent across computers/robots. 
+
+#### Functions 
+1. update_arm_state(self, current_state) 
+2. _update_arm_state(args) --> This is for retry support 
+
+#### Function explanations - 
+
+update_arm_state(self, current_state): This function will publish the state to the following topic /arm/<id>/arm_state_update which will be received by the respective manager and the master of the system. In other words, this function will update the state of the robot and make it visible to the entire system and synchronize it so that all nodes that have that information have the same information about the state of the robot. It publishes to the topic using this msg type [ArmStateUpdate](workcell_interfaces). 
+
 ## armManager.py 
 #### Purpose 
 The purpose of the arm manager is to provide the state of the arm to other nodes in the system and to make the master aware that this arm exists in the system. Upon an error, it is the manager's job to remove itself from the master's records and to either stop actions or attempt to repair itself. It is also responsible for managing transfer requests. 
