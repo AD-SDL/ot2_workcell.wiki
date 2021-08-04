@@ -64,7 +64,7 @@ This API is used to publish the arm state to all the nodes involved and synchron
 
 #### Function explanations - 
 
-update_arm_state(self, current_state): This function will publish the state to the following topic /arm/<id>/arm_state_update which will be received by the respective manager and the master of the system. In other words, this function will update the state of the robot and make it visible to the entire system and synchronize it so that all nodes that have that information have the same information about the state of the robot. It publishes to the topic using this msg type [ArmStateUpdate](workcell_interfaces). 
+update_arm_state(self, current_state): This function will publish the state to the following topic /arm/<arm_id>/arm_state_update which will be received by the respective manager and the master of the system. In other words, this function will update the state of the robot and make it visible to the entire system and synchronize it so that all nodes that have that information have the same information about the state of the robot. It publishes to the topic using this msg type [ArmStateUpdate](workcell_interfaces). 
 
 ## armManager.py 
 #### Purpose 
