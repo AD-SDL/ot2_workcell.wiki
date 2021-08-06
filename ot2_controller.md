@@ -69,7 +69,7 @@ This acts as the manager for an OT-2 and handles communication with the master a
 5. get_id_handler
 6. protocol_handler
 
-####Function explanations -
+#### Function explanations -
 
 #### protocol_handler documentation 
 This is to handle service calls to the service /OT_2/<ot2_id>/protocol which is used by the protocol_manager node to retrieve the next protocol.   
@@ -106,7 +106,7 @@ The purpose of protocol_manager.py is to get items from the manager of the OT_2 
 5. run
 6. transfer
 
-####Function explanations -
+#### Function explanations -
 
 #### transfer 
 This is a helper function to make a call to the [transfer_api](arm_controller) and initiate a transfer. 
