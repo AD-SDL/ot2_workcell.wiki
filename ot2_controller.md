@@ -61,6 +61,16 @@ update_ot2_state(self, current_state): This function will publish the state to t
 ## ot2_controller.py
 This acts as the manager for an OT-2 and handles communication with the master and the queue.
 
+#### Functions -
+1. load_scripts_handler
+2. receive_files_handler
+3. state_reset_callback
+4. ot2_state_update_callback
+5. get_id_handler
+6. protocol_handler
+
+####Function explanations -
+
 #### protocol_handler documentation 
 This is to handle service calls to the service /OT_2/<ot2_id>/protocol which is used by the protocol_manager node to retrieve the next protocol.   
 
@@ -78,10 +88,25 @@ This is used by humans to intervene with the state and reset robots to continue 
 #### recieve_files_handler
 This handles the service call /OT_2/<ot2_id>/send_files
 
-Retrieves request information from the service type [SendFiles](workcell_interfaces) which contains the batch of files to be added to the queues. It then adds the batch of files to the work_list and increases the work_index. Depending on how this goes the service response is either an ERROR status or SUCCESS status. 
+Retrieves request information from the service type [SendFiles](workcell_interfaces) which contains the batch of files to be added to the queues. It then adds the batch of files to the work_list and increases the work_index. Depending on how this goes the service response is either an ERROR status or SUCCESS status.
+
+#### load_scripts_handler
+This handles the service call /OT_2/<ot2_id>/send_scripts
+
+Retrieves request information from the service type [SendScripts](workcell_interfaces) which contains a single file and its contents. It will check to see if a file of that name already exists and, depending on whether the "replace" request is true or false, overwrite that existing file. If the file does not exist yet, it will create it and write the contents within it. The service response is a status will either be SUCCESS or ERROR.
 
 ## protocol_manager.py 
 The purpose of protocol_manager.py is to get items from the manager of the OT_2 and load/send the files over to the actually OT_2 to run, it is also responsible for letting the manager and master know the state of the running machine. 
+
+#### Functions -
+1. get_next_protocol
+2. state_reset_callback
+3. load_and_run
+4. set_state
+5. run
+6. transfer
+
+####Function explanations -
 
 #### transfer 
 This is a helper function to make a call to the [transfer_api](arm_controller) and initiate a transfer. 
