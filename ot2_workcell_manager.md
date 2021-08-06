@@ -44,6 +44,7 @@ This file contains the main ot2_workcell_manager class and houses all the node i
 2. /destroy **service type:** [Destory](workcell_interfaces)
 3. /get_node_info **service type:** [GetNodeInfo](workcell_interfaces)
 4. /get_node_list **service type:** [GetNodeList](workcell_interfaces)
+5. /send_files **service type:** [SendFiles](workcell_interfaces)
 
 #### APIs used -
 1. retry_api.py **API info:** [retry_api](ot2_workcell_manager)
@@ -60,6 +61,9 @@ This handler will return the entry in nodes_list for a given node (name or id).
 
 #### get_node_list
 This handler will return the entire nodes_list to the caller. 
+
+#### send_files
+Client that sends string of file names listed in setup file to the ot2_controller node over the SendFiles topic.
 
 ## state_reset_handler
 This file provides a way to reset states of specific nodes, this allows human intervention to manual fix errors in the arm or OT2 and then be able to resume operation by using this node
