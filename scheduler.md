@@ -8,7 +8,7 @@ TODO, not yet a driver very deeply tangled with ROS layer.
 The scheduler we currently have is a batch scheduler running a first come first serve (FCFS) model. The first available OT2 is assigned the next protocol in the queue of the batch scheduler. 
 
 # Files 
-**scheduler_controller/**
+**scheduler_controller/**  
 **scheduler_client/** 
 
 # Deadlock detection 
