@@ -4,7 +4,7 @@ The purpose behind the arm_controller / arm_client packages (armManager, armTran
 # Driver creation specifications 
 **Location:** Must be in a package called `arm_driver_pkg` and functions must be in the file `arm_driver.py` and setup with the ROS2 build format.  
 ## Function Descriptions 
-arm_transfer(<job>, <robot 1 (transfer from)>, <robot 2 (transfer to)>) - This function will implement the arm transfer from robot1 to to robot2. The function should return an output_msg for the ROS layer to receive. 
+arm_transfer(<job (Not currently in use)>, <robot 1 (transfer from)>, <robot 2 (transfer to)>) - This function will implement the arm transfer from robot1 to to robot2. The function should return an output_msg for the ROS layer to receive. 
 
 # Files  
 **arm_controller/**   
