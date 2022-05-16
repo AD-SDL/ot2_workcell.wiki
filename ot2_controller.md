@@ -1,6 +1,12 @@
 # Purpose
 The purpose behind the ot2_controller / ot2_client packages (ot2_controller, protocol_manager, load_run_api, publish_ot2_state_api) is to provide a way to communicate with the ot2 through a ROS 2 network and easily attach any arm protocols with little to no modification. It is also to provide a clean and easy-to-use API for other packages to easily obtain information about the ot2, request transfers, and obtain the current state of the ot2.
 
+# Driver Creation Documentation 
+**Location:** Must be in a package named `ot2_driver_pkg` and all functions must be in the file `ot2_driver.py` and packages must follow ROS2 format. 
+## Function Description 
+**load_protocol(<protocol_path (path to the protocol we want to load)>, <robot_id (ROS layer's ID for the robot)>)** - Loads a protocol to the ot2_driver to be run on the internal RPI4 (inside ot2). This makes it so the ROS layer doesn't need to know how to get protocols to run on the OT2 it only knows the high level view of run on robot nothing more.  
+**run_protocol( <protocol_id (id of the protocol)>, <username (for the database will be moved out)>, <ip for the database>, <port for the database>)** - this will run a given protocol_id on the ot2. 
+
 # Files
 **ot2_controller/**  
 &nbsp;&nbsp;	**ot2_controller/**  
@@ -36,6 +42,7 @@ dependencies are:
 1. source ~/ot2_ws/install/setup.bash
 2. ros2 launch ot2_controller ot2_alex_bringup.launch.py
 
+## Note! The below might not be up to date! 
 # File Documentation 
 This section discusses the various APIs available to ot2_controller. 
 
