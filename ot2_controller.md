@@ -5,7 +5,7 @@ The purpose behind the ot2_controller / ot2_client packages (ot2_controller, pro
 **Location:** Must be in a package named `ot2_driver_pkg` and all functions must be in the file `ot2_driver.py` and packages must follow ROS2 format. 
 ## Function Description 
 **load_protocol(<protocol_path (path to the protocol we want to load)>, <robot_id (ROS layer's ID for the robot)>)** - Loads a protocol to the ot2_driver to be run on the internal RPI4 (inside ot2). This makes it so the ROS layer doesn't need to know how to get protocols to run on the OT2 it only knows the high level view of run on robot nothing more.  
-**run_protocol( <protocol_id (id of the protocol)>, <username (for the database will be moved out)>, <ip for the database>, <port for the database>)** - this will run a given protocol_id on the ot2. 
+**run_protocol( <protocol_id (id of the protocol)>, <username (for the database will be moved out)>, <ip (for the database)>, <port (for the database)>)** - this will run a given protocol_id on the ot2. 
 
 # Files
 **ot2_controller/**  
