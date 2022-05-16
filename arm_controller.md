@@ -1,6 +1,11 @@
 # Purpose
 The purpose behind the arm_controller / arm_client packages (armManager, armTransferHandler, publish_arm_state_api, transfer_api) is to provide a way to communicate with the arm through a ROS 2 network and easily attach any arm protocols with little to no modification. It is also to provide a clean and easy-to-use API for other packages to easily obtain information about the arm, request transfers, and obtain the current state of the arm. 
 
+# Driver creation specifications 
+**Location:** Must be in a package called `arm_driver_pkg` and functions must be in the file `arm_driver.py` and setup with the ROS2 build format.  
+## Function Descriptions 
+arm_transfer(<job>, <robot 1 (transfer from)>, <robot 2 (transfer to)>) - This function will implement the arm transfer from robot1 to to robot2. The function should return an output_msg for the ROS layer to receive. 
+
 # Files  
 **arm_controller/**   
 &nbsp;&nbsp;  **arm_controller/**  
@@ -23,6 +28,7 @@ dependencies are:
 3. [arm_client](arm_controller)
 4. [ot2_client](ot2_controller)
 
+## Note!!! The below is not up to date!
 ## arm_client
 dependencies are: 
 1. [workcell_interfaces](workcell_interfaces)
